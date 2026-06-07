@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  criadoEm DateTime @default(now())
+
+  figurinhas UserFigurinha[]
+  selos      UserSelos?
+  missoes    UserMissao[]
+  checkins   Checkin[]
+}
+
+model UserSelos {
+  id         Int  @id @default(autoincrement())
+  userId     Int  @unique
+  quantidade Int  @default(0)
+  user       User @relation(fields: [userId], references: [id])
+}
+
+model Figurinha {
+  id        Int    @id @default(autoincrement())
+  numero    Int    @unique
+  nome      String
+  emoji     String
+  categoria String @default("Heroínas")
+
+  usuarios UserFigurinha[]
+}
+
+model UserFigurinha {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  figurinhaId Int
+  coladaEm   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+  figurinha Figurinha @relation(fields: [figurinhaId], references: [id])
+
+  @@unique([userId, figurinhaId])
+}
+
+model Missao {
+  id               Int     @id @default(autoincrement())
+  titulo           String
+  descricao        String
+  emoji            String
+  categoria        String  @default("Destaques")
+  selosRecompensa  Int     @default(1)
+  ativa            Boolean @default(true)
+  iconeBg          String  @default("linear-gradient(135deg,#FFD6E8,#F4C842)")
+
+  usuarios UserMissao[]
+}
+
+model UserMissao {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  missaoId     Int
+  completadaEm DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  missao Missao @relation(fields: [missaoId], references: [id])
+
+  @@unique([userId, missaoId])
+}
+
+model Checkin {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  data        String   // YYYY-MM-DD
+  selosGanhos Int      @default(1)
+  criadoEm   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, data])
+}
